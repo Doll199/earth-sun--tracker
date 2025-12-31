@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>Earth Direction (Sub-Solar Point)</title>
+<style>
+body{font-family:Arial;background:#0b1220;color:#dfe6ff;text-align:center;padding-top:40px}
+.box{display:inline-block;background:#141f38;padding:20px 30px;border-radius:12px}
+h1{margin-bottom:15px}
+.big{font-size:22px;margin-top:10px}
+</style>
+</head>
+<body>
+
+<div class="box">
+<h1>Which Direction Earth is Facing Right Now</h1>
+<p>This shows the point on Earth directly facing the Sun (sub-solar point).</p>
+
+<div class="big" id="lat"></div>
+<div class="big" id="lon"></div>
+<div class="big" id="utc"></div>
+</div>
+
+<script>
+// Helper
+function degToRad(d){return d*Math.PI/180;}
+function radToDeg(r){return r*180/Math.PI;}
+
+function update(){
+    const now = new Date();
+    const time = now.getTime()/1000;
+    const JD = time/86400 + 2440587.5; // Julian Day
+    const n = JD - 2451545.0;
+
+    // Mean longitude of Sun
+    const L = (280.460 + 0.9856474*n) % 360;
+
+    // Mean anomaly
+    const g = degToRad((357.528 + 0.9856003*n) % 360);
+
+    // Ecliptic longitude
+    const lambda = degToRad(L + 1.915*Math.sin(g) + 0.020*Math.sin(2*g));
+
+    // Obliquity of ecliptic
+    const epsilon = degToRad(23.439 - 0.0000004*n);
+
+    // Declination (sub-solar latitude)
+    const dec = Math.asin(Math.sin(epsilon)*Math.sin(lambda));
+
+    // Right ascension
+    const ra = Math.atan2(Math.cos(epsilon)*Math.sin(lambda), Math.cos(lambda));
+
+    // Greenwich Mean Sidereal Time
+    const GMST = (280.46061837 + 360.98564736629*(JD-2451545))%360;
+
+    // Sub-solar longitude
+    let lon = (radToDeg(ra) - GMST);
+    if(lon<-180) lon+=360;
+    if(lon>180) lon-=360;
+
+    document.getElementById("lat").textContent = 
+      "Latitude (where it is exactly Noon): " + dec.toFixed(3) + "°";
+    document.getElementById("lon").textContent = 
+      "Longitude (facing the Sun): " + lon.toFixed(3) + "°";
+    document.getElementById("utc").textContent =
+      "UTC Time: " + now.toISOString().replace('T','  ').replace('.000Z',' UTC');
+}
+
+update();
+setInterval(update, 2000);
+</script>
+
+</body>
+</html>
